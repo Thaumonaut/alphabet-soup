@@ -77,6 +77,9 @@ var attack_animation_finished: bool = false
 @export var animated_sprite_path: NodePath = ""
 @onready var anim_sprite: AnimatedSprite2D = get_node_or_null(animated_sprite_path) if animated_sprite_path else get_node_or_null("AnimatedSprite2D")
 
+# CollisionShape2D reference to ensure alignment
+@onready var collision_shape: CollisionShape2D = get_node_or_null("CollisionShape2D")
+
 # Store base sprite offset/position from scene (before config changes)
 var base_sprite_offset: Vector2 = Vector2.ZERO
 var base_sprite_position: Vector2 = Vector2.ZERO
@@ -106,6 +109,17 @@ func _ready() -> void:
 		# This is the "correct" position that aligns with the collider in the scene
 		base_sprite_offset = anim_sprite.offset
 		base_sprite_position = anim_sprite.position
+		
+		# Ensure collider is at the expected position (should be Vector2.ZERO)
+		if collision_shape:
+			# Store collider position to ensure alignment
+			var collider_pos = collision_shape.position
+			# If sprite and collider positions don't match, we need to align them
+			# In the base scene, both should be at (0,0), so we ensure sprite matches collider
+			if base_sprite_position != collider_pos:
+				# Adjust sprite position to match collider
+				base_sprite_position = collider_pos
+				anim_sprite.position = collider_pos
 	
 	# NOW apply enemy configuration (which may change sprite_frames)
 	if enemy_config:
@@ -175,15 +189,17 @@ func apply_config(config: EnemyConfig) -> void:
 		
 		if config.sprite_frames:
 			anim_sprite.sprite_frames = config.sprite_frames
-			# Always restore to base position/offset, then apply config offset if specified
-			# This ensures the sprite aligns with the collider as set in the scene
-			anim_sprite.position = base_sprite_position
-			if config.sprite_offset != Vector2.ZERO:
-				# Apply additional offset from config (for fine-tuning per enemy type)
-				anim_sprite.offset = base_sprite_offset + config.sprite_offset
-			else:
-				# Use the base offset from the scene
-				anim_sprite.offset = base_sprite_offset
+			# Ensure sprite position matches collider position
+			# The collider position is the reference point for alignment
+			var target_position = base_sprite_position
+			if collision_shape:
+				target_position = collision_shape.position
+			anim_sprite.position = target_position
+			
+			# When sprite_frames change, reset offset to ensure alignment
+			# Then apply config offset if specified (for fine-tuning per enemy type)
+			# This ensures the sprite aligns with the collider regardless of frame size/pivot
+			anim_sprite.offset = config.sprite_offset if config.sprite_offset != Vector2.ZERO else Vector2.ZERO
 		
 		if config.sprite_scale != Vector2(1.0, 1.0):
 			anim_sprite.scale = config.sprite_scale
@@ -904,6 +920,24 @@ func spawn_letter_pickup(letter: String) -> void:
 
 func set_spawn_position(pos: Vector2) -> void:
 	spawn_position = pos
+
+## Called by spawner after enemy is added to tree
+## This ensures proper alignment of collider and sprite
+func _setup_after_spawn(spawn_pos: Vector2) -> void:
+	# Wait one frame to ensure node is fully in tree and _ready() has been called
+	await get_tree().process_frame
+	
+	# Set position now that node is in tree
+	# This ensures the collider and sprite are properly aligned
+	global_position = spawn_pos
+	spawn_position = spawn_pos
+	
+	# Final alignment check: ensure sprite position matches collider position
+	if anim_sprite and collision_shape:
+		anim_sprite.position = collision_shape.position
+		# If no config offset is set, ensure offset is zero for proper alignment
+		if not enemy_config or enemy_config.sprite_offset == Vector2.ZERO:
+			anim_sprite.offset = Vector2.ZERO
 
 # ============================================
 # DEBUG (Optional)

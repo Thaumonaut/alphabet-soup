@@ -139,8 +139,12 @@ func spawn_enemy() -> void:
 	
 	# Instantiate enemy
 	var enemy = enemy_scene.instantiate()
-	enemy.global_position = spawn_pos
+	
+	# Add to scene tree
 	get_tree().current_scene.call_deferred("add_child", enemy)
+	
+	# Set position AFTER node is in tree to ensure proper alignment
+	enemy.call_deferred("_setup_after_spawn", spawn_pos)
 	
 	# Connect to enemy's death signal if available
 	if enemy.has_signal("died") or enemy.has_signal("death"):
@@ -152,12 +156,6 @@ func spawn_enemy() -> void:
 	# Track enemy
 	active_enemies.append(enemy)
 	current_enemy_count += 1
-	
-	# Set enemy's spawn position (for wandering behavior)
-	if enemy.has_method("set_spawn_position"):
-		enemy.set_spawn_position(spawn_pos)
-	elif "spawn_position" in enemy:
-		enemy.spawn_position = spawn_pos
 
 func spawn_enemy_with_config() -> void:
 	if not base_enemy_scene or enemy_configs.size() == 0:
@@ -176,18 +174,18 @@ func spawn_enemy_with_config() -> void:
 	
 	# Instantiate base enemy scene
 	var enemy = base_enemy_scene.instantiate()
-	enemy.global_position = spawn_pos
 	
-	# Apply enemy configuration before adding to tree
+	# Set config property BEFORE adding to tree (so _ready() can apply it properly)
 	if enemy.has_method("set_config"):
 		enemy.set_config(config)
-	elif enemy.has_method("apply_config"):
-		enemy.apply_config(config)
 	elif "enemy_config" in enemy:
 		enemy.enemy_config = config
 	
-	# Add to scene tree deferred
+	# Add to scene tree
 	get_tree().current_scene.call_deferred("add_child", enemy)
+	
+	# Set position AFTER node is in tree to ensure proper alignment
+	enemy.call_deferred("_setup_after_spawn", spawn_pos)
 	
 	# Connect to enemy's death signal if available
 	if enemy.has_signal("died") or enemy.has_signal("death"):
@@ -199,12 +197,6 @@ func spawn_enemy_with_config() -> void:
 	# Track enemy
 	active_enemies.append(enemy)
 	current_enemy_count += 1
-	
-	# Set enemy's spawn position (for wandering behavior)
-	if enemy.has_method("set_spawn_position"):
-		enemy.set_spawn_position(spawn_pos)
-	elif "spawn_position" in enemy:
-		enemy.spawn_position = spawn_pos
 
 func get_spawn_position() -> Vector2:
 	# Priority 1: Use spawn markers if available

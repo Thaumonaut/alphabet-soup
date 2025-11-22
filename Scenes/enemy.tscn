@@ -10,6 +10,7 @@ height = 24.0
 [node name="Enemy" type="CharacterBody2D"]
 z_as_relative = false
 y_sort_enabled = true
+motion_mode = 1
 script = ExtResource("1_hghv2")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
