@@ -1,0 +1,83 @@
+[gd_scene load_steps=4 format=3 uid="uid://cin6prbh65qg"]
+
+[ext_resource type="Script" uid="uid://c6qfv5gr314fh" path="res://Scripts/player_ui.gd" id="1_ohrjl"]
+
+[sub_resource type="Theme" id="Theme_dxtgh"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qipxh"]
+bg_color = Color(0.9254902, 0, 0, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+shadow_size = 3
+shadow_offset = Vector2(2, 1)
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ohrjl")
+
+[node name="HeartIcon" type="Label" parent="."]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 10.0
+offset_right = 44.0
+offset_bottom = 44.0
+theme_override_font_sizes/font_size = 24
+text = "❤️"
+
+[node name="HealthLabel2" type="Label" parent="."]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 15.0
+offset_right = 106.0
+offset_bottom = 38.0
+text = "Health:"
+
+[node name="HealthBar" type="ProgressBar" parent="."]
+layout_mode = 0
+offset_left = 119.0
+offset_top = 14.0
+offset_right = 323.0
+offset_bottom = 44.0
+theme = SubResource("Theme_dxtgh")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/fill = SubResource("StyleBoxFlat_qipxh")
+step = 1.0
+value = 100.0
+
+[node name="InventoryLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 19.0
+offset_top = 571.0
+offset_right = 133.0
+offset_bottom = 597.0
+theme_override_font_sizes/font_size = 16
+text = "Inventory"
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 598.0
+offset_right = 1265.0
+offset_bottom = 701.0
+
+[node name="InventoryContainer" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 600.0
+offset_right = 15.0
+offset_bottom = 600.0
+
+[node name="PointsLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 1196.0
+offset_top = 23.0
+offset_right = 1263.0
+offset_bottom = 46.0
+text = "Points: 0"

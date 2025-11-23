@@ -1,0 +1,54 @@
+[gd_scene load_steps=6 format=3 uid="uid://df50hy8q3bgjf"]
+
+[ext_resource type="Script" uid="uid://vth67urdh30f" path="res://LetterAlter.gd" id="1_bn203"]
+[ext_resource type="PackedScene" uid="uid://bif2lahhvynmd" path="res://Scenes/alter_ui.tscn" id="2_lhr1o"]
+[ext_resource type="Texture2D" uid="uid://ddnh2ffjpjqkd" path="res://Assets/Environment/Props/Graves - Cemetery.png" id="2_u3nhg"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_u3nhg"]
+radius = 75.00667
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lhr1o"]
+size = Vector2(24, 52)
+
+[node name="Alter" type="Area2D"]
+script = ExtResource("1_bn203")
+altar_ui_scene = ExtResource("2_lhr1o")
+
+[node name="GravesCemetery" type="Sprite2D" parent="."]
+y_sort_enabled = true
+position = Vector2(1, 14)
+texture = ExtResource("2_u3nhg")
+region_enabled = true
+region_rect = Rect2(100, 144, 24, 48)
+
+[node name="GravesCemetery2" type="Sprite2D" parent="."]
+y_sort_enabled = true
+position = Vector2(1, -15)
+texture = ExtResource("2_u3nhg")
+region_enabled = true
+region_rect = Rect2(32, 200, 32, 36)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(1, 12)
+shape = SubResource("CircleShape2D_u3nhg")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+
+[node name="Collider" type="CollisionShape2D" parent="StaticBody2D"]
+position = Vector2(1, 12)
+shape = SubResource("RectangleShape2D_lhr1o")
+
+[node name="PromptLabel" type="Label" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -60.5
+offset_top = 35.0
+offset_right = 60.5
+offset_bottom = 58.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 10
+text = "Press Right Click to Open"

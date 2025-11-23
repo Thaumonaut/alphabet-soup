@@ -1,74 +1,28 @@
-# 🎬 AnimSheet - Bring Your Spritesheets to Life!
+# Overview
 
-✨ **Turn your sprite sheets into fully-animated sprites with just a few clicks!** ✨
+When I first started learning programming, I taught myself how to use and program games in Unity. It was a lot of fun but I eventually got burned out trying to make games that I just could not keep up with. I have wanted to get back into making small games in my free time and especially wanted to learn Godot as it has become more popular lately in the place of unity. So I took the opportunity to sit down for a bit and learn how to make games in Godot so I could learn how it works and get a feel for how to use it to build games.
 
+The game I was able to make is a mix between an action game and a word puzzle game. In the game you have to fight different enemies to collect letters. Each letter you collect can then be used to craft words. Each word gives you points that build up over time.
 
-![Plugin Screenshot](images/demo.png)
-![Plugin Screenshot 2](images/demo2.png)
+<!-- [Software Demo Video](http://youtube.link.goes.here) -->
 
-**SpriteSheet Source:** [Snoblin's Pixel RPG Free NPC](https://snoblin.itch.io/pixel-rpg-free-npc)
+# Development Environment
 
-Say goodbye to the hassle of manually setting up Animation Player ! AnimSheet lets you **effortlessly create `Sprite2D` and `AnimationPlayer` or one `AnimatedSprite2D` nodes** directly from your sprite sheets. Just **load**, **define**, and **generate animation** – it's that easy! 🚀
+As mentioned above, I used the Godot game engine and just focused on using their built in GDScript. I did use cursor to write the code and also have AI assistance to fill in large sections of boilerplate to help me save time. I hope to learn how to use C# and other languages with Godot as I continue to learn and improve with the engine.
 
----
+# Useful Websites
 
-## 🎯 Features
+For this project I used Brackey's video on how to make a video game in Godot to get me started. I also references the Godot documentation to learn about different features and how to use them.
 
- **Supports Common Formats** – Load PNG, JPG, WEBP, and more!  
- **Visual Feedback** – See a **grid overlay** on your sprite sheet for easy alignment.  
- **Fast Animation Setup:**  
-   - 🔍 **Auto-Detect** – Let AnimSheet find animations automatically! Works with transparent backgrounds and strips.
-   - 🖱️ **Manual Drag & Drop** – Draw animation frames directly on the sprite sheet preview!
-**Custom FPS Settings** – Control playback speed per animation.  
-**One-Click Node Generation** – Instantly create `Sprite2D` and `AnimationPlayer` nodes with correctly set animation tracks. 
+* [Brackey - How to Make a video Game (in Godot)](https://www.youtube.com/watch?v=LOhfqjmasi0)
+* [Godot Docs](https://docs.godotengine.org/en/stable/)
 
----
+# Future Work
 
-## 🚀 Installation
+While this game is a good starting point, there are lots of things I have not added yet that I want to add in the future.
 
-### 📦 **From Asset Library** (Recommended)
-1. Open **Godot Editor** and go to the `AssetLib` tab.
-2. Search for **AnimSheet**.
-3. Download & install the plugin.
-4. Enable it in **Project -> Project Settings -> Plugins**.
-
-### 🔧 **Manual Installation**
-1. Download the `addons/anim_sheet` folder from this repository.
-2. Place the `addons` folder in your Godot project directory.
-3. Enable the plugin in **Project -> Project Settings -> Plugins**.
-
----
-
-## 🛠️ How to Use
-
- **1. Open the Plugin:**  
-Go to `Project -> Tools -> Sprite Sheet Animator` in the Godot Editor.
-
- **2. Load Your Sprite Sheet:**  
-Click the **Load Texture** button and select your sprite sheet image.
-
- **3. Set Frame Size:**  
-Adjust **Sprite Width** and **Sprite Height** to match the size of a single frame.
-
- **4. Define Animations:**  
- 
- **A. Auto-Detect Mode**
-  - Choose the animation layout **(Horizontal or Vertical)**.
-  - (Optional) Set "Frames Per Anim" to split longer strips into multiple animations.
-  - Click **Auto Detect Animations** – magic happens! ✨
-  
-  **B. Manual Mode**
-  - Click & drag to **draw rectangles** around animation frames.
-
-**5. Fine-Tune Your Animations (Optional):**  
--  Rename: Click an animation’s name label (e.g., "Anim1") to rename it.
--  Delete: Right-click an animation's outline to remove it.
-
-**6. Generate Nodes:**  
-- Open a scene in Godot.
-- Click **Generate Nodes** and watch your sprite come to life! 🎉
-
----
-
-## 📜 License
-This project is licensed under **MIT** – use it freely in your games! 🚀
+* More RPG Elements (Spend points to Level Up)
+* Better Inventory (Different Armor, swords, Etc.)
+* More Enemy types (Zombies, Skeletons, Enemies with Ranged attacks)
+* Add new Areas / Improve the map.
+* Add more menus (Start Screen, Settings, pause)

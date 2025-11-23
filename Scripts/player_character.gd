@@ -52,6 +52,54 @@ signal inventory_changed(letter: String, count: int)
 ## Signal emitted when a letter is added
 signal letter_added(letter: String, count: int)
 
+# ============================================
+# POINTS SYSTEM
+# ============================================
+
+## Player's current score/points
+var points: int = 0
+
+## Set of words that have already been used (lowercase)
+var used_words: Dictionary = {}  # word -> true
+
+## Signal emitted when points change
+signal points_changed(new_points: int)
+
+## Add points to player's score for a word
+## Returns the points actually awarded (0 if word was already used)
+func add_points_for_word(word: String, amount: int) -> int:
+	var word_lower = word.to_lower()
+	
+	# Check if word was already used
+	if used_words.has(word_lower):
+		print("Word '%s' already used - no points awarded" % word)
+		return 0
+	
+	# Mark word as used and award points
+	used_words[word_lower] = true
+	points += amount
+	points_changed.emit(points)
+	print("Points: ", points, " (+", amount, " for word: ", word, ")")
+	return amount
+
+## Add points to player's score (legacy method, doesn't track words)
+func add_points(amount: int) -> void:
+	points += amount
+	points_changed.emit(points)
+	print("Points: ", points, " (+", amount, ")")
+
+## Check if a word has already been used
+func is_word_used(word: String) -> bool:
+	return used_words.has(word.to_lower())
+
+## Get current points
+func get_points() -> int:
+	return points
+
+## Get list of used words
+func get_used_words() -> Array:
+	return used_words.keys()
+
 ## Get total count of all letters in inventory
 func get_total_letter_count() -> int:
 	var total = 0
@@ -66,7 +114,7 @@ func get_letter_count(letter: String) -> int:
 ## Add a letter to inventory
 func add_letter(letter: String) -> void:
 	var upper_letter = letter.to_upper()
-	if upper_letter.length() == 1 and upper_letter.is_valid_ascii() and upper_letter.is_alpha():
+	if upper_letter.length() == 1:
 		inventory[upper_letter] = inventory.get(upper_letter, 0) + 1
 		var count = inventory[upper_letter]
 		inventory_changed.emit(upper_letter, count)
@@ -119,6 +167,10 @@ func get_inventory_string() -> String:
 @export var attack_cooldown: float = 0.5
 
 var attack_timer: float = 0.0
+var mouse_capture_cooldown: float = 0.0  # Cooldown after mouse capture to prevent immediate attacks
+var mouse_capture_cooldown_duration: float = 0.2  # Duration of cooldown
+var mouse_should_be_captured: bool = true  # Whether mouse should be captured (can be toggled with Escape)
+var previous_mouse_pressed: bool = false  # Track previous frame's mouse state
 
 ## Optional: Reference to ShapeCast2D for attacks
 @onready var attack_shape_cast: ShapeCast2D = get_node_or_null("AttackShapeCast")
@@ -137,6 +189,9 @@ func _ready() -> void:
 	
 	# Add player to group for enemy detection
 	add_to_group("player")
+	
+	# Capture mouse when game starts (if not in altar menu)
+	_capture_mouse_if_needed()
 
 func _physics_process(delta: float) -> void:
 	# Update timers
@@ -146,6 +201,30 @@ func _physics_process(delta: float) -> void:
 			is_invincible = false
 	
 	attack_timer = max(0.0, attack_timer - delta)
+	
+	# Update mouse capture cooldown
+	if mouse_capture_cooldown > 0.0:
+		mouse_capture_cooldown -= delta
+		if mouse_capture_cooldown < 0.0:
+			mouse_capture_cooldown = 0.0
+	
+	# Check for mouse click to recapture (when mouse is not captured)
+	if not _is_mouse_captured():
+		var tree = get_tree()
+		if tree and not tree.paused:
+			# Check for mouse button press transition (wasn't pressed, now is)
+			var current_mouse_pressed = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+			if current_mouse_pressed and not previous_mouse_pressed:
+				print("Mouse button just pressed - enabling mouse capture")
+				_enable_mouse_capture()
+			previous_mouse_pressed = current_mouse_pressed
+		else:
+			previous_mouse_pressed = false
+	else:
+		previous_mouse_pressed = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	
+	# Ensure mouse is captured when not in altar menu
+	_capture_mouse_if_needed()
 	
 	var move_input = Input.get_vector("Left", "Right", "Up", "Down")
 	
@@ -157,6 +236,19 @@ func _physics_process(delta: float) -> void:
 			# After attack, check if still moving to decide next state
 			current_anim_state = animation_state.WALK if move_input else animation_state.IDLE
 	elif Input.is_action_just_pressed("Attack") and current_anim_state != animation_state.ATTACK and attack_timer <= 0.0:
+		# Only allow attacks if mouse is captured
+		if not _is_mouse_captured():
+			return
+		
+		# Check if mouse capture cooldown is active (prevent immediate attacks after capture)
+		if mouse_capture_cooldown > 0.0:
+			return
+		
+		# Check if altar UI is open (prevent attacks when menu is open)
+		var tree = get_tree()
+		if tree and tree.paused:
+			return
+		
 		current_anim_state = animation_state.ATTACK
 		attack_animation_finished = false
 		attack_timer = attack_cooldown
@@ -189,6 +281,34 @@ func _physics_process(delta: float) -> void:
 				velocity = Vector2(move_toward(velocity.x, 0, delta * Accel), move_toward(velocity.y, 0, delta * Accel))
 		
 	move_and_slide()
+
+func _input(event: InputEvent) -> void:
+	# Handle Escape key to release mouse (when not paused)
+	if event.is_action_pressed("ui_cancel") and not get_tree().paused:
+		_release_mouse()
+		get_viewport().set_input_as_handled()
+		return
+	
+	# Handle mouse click to recapture (when mouse is not captured and not paused)
+	if event is InputEventMouseButton:
+		var mouse_event = event as InputEventMouseButton
+		if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_LEFT:
+			var tree = get_tree()
+			if tree and not tree.paused and not _is_mouse_captured():
+				print("Mouse click detected in _input - enabling mouse capture")
+				_enable_mouse_capture()
+				# Don't set input as handled - let the click go through if needed
+				return
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Also check unhandled input for mouse clicks (in case _input didn't catch it)
+	if event is InputEventMouseButton:
+		var mouse_event = event as InputEventMouseButton
+		if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_LEFT:
+			var tree = get_tree()
+			if tree and not tree.paused and not _is_mouse_captured():
+				print("Mouse click detected in _unhandled_input - enabling mouse capture")
+				_enable_mouse_capture()
 
 func _on_animation_finished() -> void:
 	# Only mark attack as finished if we're in attack state and it's an attack animation
@@ -375,6 +495,50 @@ func collect_item(item: Node) -> void:
 		var letter = item.get_letter()
 		add_letter(letter)
 		item.queue_free()
+
+func _is_mouse_captured() -> bool:
+	# Check if mouse is captured
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+
+func _capture_mouse_if_needed() -> void:
+	# Only capture mouse if game is not paused (altar menu not open) and mouse should be captured
+	var tree = get_tree()
+	if not tree or tree.paused:
+		return
+	
+	if not mouse_should_be_captured:
+		return
+	
+	var viewport = get_viewport()
+	if not viewport:
+		return
+	
+	# Capture mouse if not already captured
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		# Start cooldown to prevent immediate attacks
+		mouse_capture_cooldown = mouse_capture_cooldown_duration
+
+func _recapture_mouse_if_needed() -> void:
+	# Recapture mouse if it should be captured but isn't
+	if mouse_should_be_captured and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		var tree = get_tree()
+		if tree and not tree.paused:
+			print("Recapturing mouse")
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			# Start cooldown to prevent immediate attacks
+			mouse_capture_cooldown = mouse_capture_cooldown_duration
+
+func _release_mouse() -> void:
+	# Release mouse capture
+	mouse_should_be_captured = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	print("Mouse released - click to recapture")
+
+func _enable_mouse_capture() -> void:
+	# Enable mouse capture (call this when clicking to recapture or when altar closes)
+	mouse_should_be_captured = true
+	_recapture_mouse_if_needed()
 
 # Manual pickup check (for items that don't use Area2D)
 func check_nearby_pickups() -> void:

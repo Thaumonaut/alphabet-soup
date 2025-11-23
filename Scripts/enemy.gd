@@ -1,4 +1,4 @@
-extends CharacterBody2D
+extends RigidBody2D
 
 # ============================================
 # EXPORTED CONFIGURATION (Set in Inspector)
@@ -97,6 +97,14 @@ var base_sprite_position: Vector2 = Vector2.ZERO
 func _ready() -> void:
 	# Add to enemy group for player attack detection
 	add_to_group("enemy")
+	
+	# Configure RigidBody2D properties for top-down game
+	lock_rotation = true  # Prevent rotation
+	gravity_scale = 0.0  # Disable gravity (top-down game)
+	contact_monitor = true  # Enable collision monitoring
+	max_contacts_reported = 10  # Allow multiple collision contacts
+	linear_damp = 5.0  # Add damping to smooth movement
+	angular_damp = 10.0  # Prevent rotation
 	
 	spawn_position = global_position
 	health = max_health
@@ -250,11 +258,15 @@ func _physics_process(delta: float) -> void:
 		EnemyState.RETURNING_TO_SPAWN:
 			handle_returning_to_spawn(delta, distance_to_player)
 	
-	# Apply movement
-	move_and_slide()
+	# RigidBody2D moves automatically based on linear_velocity
+	# No need for move_and_slide()
 	
 	# Handle collisions to prevent getting stuck
 	handle_collisions()
+	
+	# Apply velocity limit to prevent excessive speed
+	if linear_velocity.length() > move_speed * 2.0:
+		linear_velocity = linear_velocity.normalized() * move_speed * 2.0
 
 # ============================================
 # STATE HANDLERS
@@ -274,7 +286,7 @@ func handle_idle(delta: float, distance_to_player: float) -> void:
 		wander_timer = 0.0
 	
 	# Slow down
-	velocity = velocity.move_toward(Vector2.ZERO, acceleration * delta)
+	linear_velocity = linear_velocity.move_toward(Vector2.ZERO, acceleration * delta)
 	
 	# Play idle animation
 	play_idle_animation()
@@ -293,13 +305,13 @@ func handle_wandering(delta: float, distance_to_player: float) -> void:
 		if wander_timer >= wander_wait_time:
 			set_new_wander_target()
 			wander_timer = 0.0
-		velocity = velocity.move_toward(Vector2.ZERO, acceleration * delta)
+		linear_velocity = linear_velocity.move_toward(Vector2.ZERO, acceleration * delta)
 		play_idle_animation()
 	else:
 		# Move towards wander target
 		var direction = (wander_target - global_position).normalized()
 		last_movement_direction = direction
-		velocity = velocity.move_toward(direction * wander_speed, acceleration * delta)
+		linear_velocity = linear_velocity.move_toward(direction * wander_speed, acceleration * delta)
 		play_walk_animation(direction)
 	
 	# Check if we've wandered too far from spawn
@@ -332,14 +344,14 @@ func handle_chasing(delta: float, distance_to_player: float) -> void:
 	if distance_to_player < min_distance:
 		# Too close, back away slightly
 		var direction_away = (global_position - player.global_position).normalized()
-		velocity = velocity.move_toward(direction_away * move_speed * 0.5, acceleration * delta)
+		linear_velocity = linear_velocity.move_toward(direction_away * move_speed * 0.5, acceleration * delta)
 		last_movement_direction = direction_away
 		play_walk_animation(direction_away)
 	else:
 		# Move towards player
 		var direction = (player.global_position - global_position).normalized()
 		last_movement_direction = direction
-		velocity = velocity.move_toward(direction * move_speed, acceleration * delta)
+		linear_velocity = linear_velocity.move_toward(direction * move_speed, acceleration * delta)
 		
 		# Play walk animation
 		play_walk_animation(direction)
@@ -363,7 +375,7 @@ func handle_attacking_close(delta: float, distance_to_player: float) -> void:
 		return
 	
 	# Stop moving during attack
-	velocity = velocity.move_toward(Vector2.ZERO, acceleration * delta * 2.0)
+	linear_velocity = linear_velocity.move_toward(Vector2.ZERO, acceleration * delta * 2.0)
 	
 	# Perform attack if not already attacking
 	if not is_attacking:
@@ -402,7 +414,7 @@ func handle_attacking_ranged(delta: float, distance_to_player: float) -> void:
 		return
 	
 	# Stop moving during attack
-	velocity = velocity.move_toward(Vector2.ZERO, acceleration * delta * 2.0)
+	linear_velocity = linear_velocity.move_toward(Vector2.ZERO, acceleration * delta * 2.0)
 	
 	# Perform attack if not already attacking
 	if not is_attacking:
@@ -433,13 +445,13 @@ func handle_returning_to_spawn(delta: float, distance_to_player: float) -> void:
 	if distance_to_spawn < 10.0:
 		current_state = EnemyState.IDLE
 		wander_timer = 0.0
-		velocity = Vector2.ZERO
+		linear_velocity = Vector2.ZERO
 		return
 	
 	# Move towards spawn
 	var direction = (spawn_position - global_position).normalized()
 	last_movement_direction = direction
-	velocity = velocity.move_toward(direction * move_speed, acceleration * delta)
+	linear_velocity = linear_velocity.move_toward(direction * move_speed, acceleration * delta)
 	
 	# Play walk animation
 	play_walk_animation(direction)
@@ -552,25 +564,28 @@ func set_new_wander_target() -> void:
 # ============================================
 
 func handle_collisions() -> void:
-	# Check for collisions with player or other enemies
-	for i in get_slide_collision_count():
-		var collision = get_slide_collision(i)
-		var collider = collision.get_collider()
-		
-		if collider == player:
-			# Push away from player to prevent sticking
+	# Use distance-based collision detection for RigidBody2D
+	# Check if too close to player
+	if player and is_instance_valid(player):
+		var distance_to_player = global_position.distance_to(player.global_position)
+		if distance_to_player < 20.0:  # Too close, push away
 			var push_direction = (global_position - player.global_position).normalized()
-			# Apply a small pushback
-			velocity += push_direction * 50.0
-			# Limit velocity
-			if velocity.length() > move_speed * 1.5:
-				velocity = velocity.normalized() * move_speed * 1.5
-		elif collider and collider.is_in_group("enemy"):
-			# Push away from other enemies to prevent clustering
-			var push_direction = (global_position - collider.global_position).normalized()
-			velocity += push_direction * 30.0
-			if velocity.length() > move_speed * 1.2:
-				velocity = velocity.normalized() * move_speed * 1.2
+			# Apply a small pushback force
+			linear_velocity += push_direction * 50.0
+			# Limit linear_velocity
+			if linear_velocity.length() > move_speed * 1.5:
+				linear_velocity = linear_velocity.normalized() * move_speed * 1.5
+	
+	# Check for nearby enemies to prevent clustering
+	var nearby_enemies = get_tree().get_nodes_in_group("enemy")
+	for enemy in nearby_enemies:
+		if enemy != self and is_instance_valid(enemy):
+			var distance = global_position.distance_to(enemy.global_position)
+			if distance < 25.0:  # Too close to another enemy
+				var push_direction = (global_position - enemy.global_position).normalized()
+				linear_velocity += push_direction * 30.0
+				if linear_velocity.length() > move_speed * 1.2:
+					linear_velocity = linear_velocity.normalized() * move_speed * 1.2
 
 # ============================================
 # ANIMATION FUNCTIONS
@@ -845,7 +860,7 @@ func die() -> void:
 		drop_letters()
 	
 	# Stop all movement
-	velocity = Vector2.ZERO
+	linear_velocity = Vector2.ZERO
 	
 	# Play death animation if available
 	if anim_sprite:
@@ -869,7 +884,6 @@ func die() -> void:
 func drop_letters() -> void:
 	if not letter_pickup_scene:
 		# Try to find the pickup scene in the project
-		var pickup_path = "res://Scripts/alphabet_letter_pickup.gd"
 		# Note: You'll need to create a scene file for this
 		print("Warning: No letter_pickup_scene assigned. Create a scene with alphabet_letter_pickup.gd script.")
 		return
@@ -877,10 +891,9 @@ func drop_letters() -> void:
 	# Determine how many letters to drop
 	var letter_count = randi_range(min_letters_dropped, max_letters_dropped)
 	
-	# Drop each letter
+	# Drop each letter (pickup will randomly select from loot table)
 	for i in range(letter_count):
-		var letter = get_random_drop_letter()
-		spawn_letter_pickup(letter)
+		spawn_letter_pickup()
 
 func get_random_drop_letter() -> String:
 	# If specific letters are defined, choose from those
@@ -890,18 +903,17 @@ func get_random_drop_letter() -> String:
 	# Otherwise, return a random letter A-Z
 	return char(randi() % 26 + 65)  # 65 is ASCII for 'A'
 
-func spawn_letter_pickup(letter: String) -> void:
+func spawn_letter_pickup() -> void:
 	if not letter_pickup_scene:
 		return
 	
 	var pickup = letter_pickup_scene.instantiate()
 	get_tree().current_scene.add_child(pickup)
 	
-	# Set letter
-	if pickup.has_method("set_letter"):
-		pickup.set_letter(letter)
-	elif "letter" in pickup:
-		pickup.letter = letter
+	# Pass possible_letters loot table (pickup will randomly select from it)
+	# If possible_letters is empty, pickup will fall back to random letter
+	if pickup.has_method("set_possible_letters"):
+		pickup.set_possible_letters(possible_letters)
 	
 	# Position with random spread
 	var angle = randf() * TAU
@@ -909,7 +921,7 @@ func spawn_letter_pickup(letter: String) -> void:
 	var offset = Vector2(cos(angle), sin(angle)) * distance
 	pickup.global_position = global_position + offset
 	
-	# Add slight upward velocity for visual effect
+	# Add slight upward linear_velocity for visual effect
 	if pickup.has_method("apply_impulse"):
 		var upward_force = Vector2(0, -randf_range(50, 100))
 		pickup.apply_impulse(upward_force)

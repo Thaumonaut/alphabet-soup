@@ -1,21 +1,35 @@
-[gd_scene load_steps=15 format=4 uid="uid://byymnrwwx1lne"]
+[gd_scene load_steps=22 format=4 uid="uid://byymnrwwx1lne"]
 
 [ext_resource type="PackedScene" uid="uid://c0gajtcbvobnf" path="res://Scenes/player_character.tscn" id="1_ebmjs"]
 [ext_resource type="TileSet" uid="uid://r32pcsilvoff" path="res://Assets/TileMap/game_tilemap.tres" id="1_wowpa"]
+[ext_resource type="PackedScene" uid="uid://cin6prbh65qg" path="res://Scenes/player_ui.tscn" id="5_1phco"]
 [ext_resource type="PackedScene" uid="uid://din0kequ13ntf" path="res://Scenes/enemy_spawner.tscn" id="5_v158k"]
 [ext_resource type="Script" uid="uid://cqiiwcg8ylleg" path="res://Scripts/enemy_config.gd" id="6_h4fw4"]
-[ext_resource type="Script" uid="uid://dd5nr0mci65bp" path="res://Assets/TileMap/enemy.gd" id="6_ldgsr"]
+[ext_resource type="Script" uid="uid://bmccwkgwsfxj4" path="res://Scripts/enemy.gd" id="6_ldgsr"]
 [ext_resource type="Script" uid="uid://b4rf4nj3rhndx" path="res://addons/ProCam2D/scripts/pcam_target.gd" id="7_h4fw4"]
+[ext_resource type="SpriteFrames" uid="uid://53k5vcll61eu" path="res://Assets/Sprite_Frames/Slime_Frames.tres" id="7_ldgsr"]
 [ext_resource type="SpriteFrames" uid="uid://cy3wcy6bg8uxn" path="res://Assets/Sprite_Frames/Vampire_Frames.tres" id="8_ldgsr"]
+[ext_resource type="PackedScene" uid="uid://dlum320ka1uob" path="res://Scenes/letter_pickup.tscn" id="8_o5yvi"]
 [ext_resource type="Script" uid="uid://cehb0ngltjow3" path="res://addons/ProCam2D/scripts/procam2d.gd" id="9_o5yvi"]
 [ext_resource type="Script" uid="uid://caidhieygsa81" path="res://addons/ProCam2D/scripts/pcam_room.gd" id="10_ldgsr"]
 [ext_resource type="PackedScene" uid="uid://bgru4vesjn3qa" path="res://Scenes/enemy.tscn" id="11_o5yvi"]
+[ext_resource type="PackedScene" uid="uid://df50hy8q3bgjf" path="res://Scenes/alter.tscn" id="14_1phco"]
+
+[sub_resource type="Resource" id="Resource_rfjv2"]
+script = ExtResource("6_h4fw4")
+max_health = 20
+detection_range = 100.0
+close_attack_range = 25.0
+possible_letters = Array[String](["a", "e", "i", "o", "u", "d", "b", "p", "j", "k", "m", "h", "g"])
+sprite_frames = ExtResource("7_ldgsr")
+letter_pickup_scene = ExtResource("8_o5yvi")
+metadata/_custom_type_script = "uid://cqiiwcg8ylleg"
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_thamh"]
 radius = 12.0
 height = 24.0
 
-[sub_resource type="PackedScene" id="PackedScene_o5yvi"]
+[sub_resource type="PackedScene" id="PackedScene_1phco"]
 resource_local_to_scene = true
 _bundled = {
 "conn_count": 0,
@@ -29,17 +43,35 @@ _bundled = {
 "version": 3
 }
 
-[sub_resource type="Resource" id="Resource_rku1e"]
+[sub_resource type="Resource" id="Resource_nb51f"]
 script = ExtResource("6_h4fw4")
-move_speed = 30.0
-close_attack_range = 25.0
+move_speed = 40.0
+max_health = 10
 close_attack_damage = 5
-close_attack_cooldown = 3.0
-drops_letters = false
-sprite_frames = ExtResource("8_ldgsr")
+close_attack_cooldown = 2.0
+min_letters_dropped = 2
+max_letters_dropped = 4
+possible_letters = Array[String](["a", "e", "i", "o", "u", "t", "s", "p", "r", "l", "n"])
+sprite_frames = ExtResource("7_ldgsr")
+color_tint = Color(1, 1, 0, 1)
+letter_pickup_scene = ExtResource("8_o5yvi")
 metadata/_custom_type_script = "uid://cqiiwcg8ylleg"
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_rfjv2"]
+
+[sub_resource type="Resource" id="Resource_rku1e"]
+script = ExtResource("6_h4fw4")
+move_speed = 30.0
+max_health = 50
+close_attack_range = 25.0
+close_attack_damage = 5
+close_attack_cooldown = 3.0
+possible_letters = Array[String](["a", "e", "i", "o", "u", "x", "z", "y", "q"])
+sprite_frames = ExtResource("8_ldgsr")
+letter_pickup_scene = ExtResource("8_o5yvi")
+metadata/_custom_type_script = "uid://cqiiwcg8ylleg"
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_nb51f"]
 
 [node name="Game" type="Node2D"]
 
@@ -65,7 +97,7 @@ tile_map_data = PackedByteArray("AAACAAAAAwAOAAcAAAACAAEAAwANAAgAAAACAAIAAwANAAk
 tile_set = ExtResource("1_wowpa")
 navigation_enabled = false
 
-[node name="Building accesories" type="TileMapLayer" parent="Node2D"]
+[node name="Props" type="TileMapLayer" parent="Node2D"]
 y_sort_enabled = true
 use_parent_material = true
 tile_map_data = PackedByteArray("AAADAAYABwAEAAQAAAADAAcABwAEAAUAAAAEAAYABwAFAAQAAAAEAAcABwAFAAUAAAAFAAYABwAEAAQAAAAFAAcABwAEAAUAAAAGAAYABwAFAAQAAAAGAAcABwAFAAUAAAAIAAIABwAIAAcAAAAIAAYABwAKAAEAAAAIAAcABwAKAAIAAAAIAAgABwAKAAMAAAAJAAIABwAJAAcAAAAJAAYABwALAAEAAAAJAAcABwALAAIAAAAJAAgABwALAAMAAAALAAYABwAEAAQAAAALAAcABwAEAAUAAAAMAAYABwAFAAQAAAAMAAcABwAFAAUAAAANAAYABwAEAAQAAAANAAcABwAEAAUAAAAOAAYABwAFAAQAAAAOAAcABwAFAAUAAAAMABwABwAEAAQAAAAMAB0ABwAEAAUAAAANABwABwAFAAQAAAANAB0ABwAFAAUAAAAOABwABwAEAAQAAAAOAB0ABwAEAAUAAAAPABwABwAFAAQAAAAPAB0ABwAFAAUAAAARABgABwAIAAcAAAARABwABwAKAAEAAAARAB0ABwAKAAIAAAARAB4ABwAKAAMAAAASABgABwAJAAcAAAASABwABwALAAEAAAASAB0ABwALAAIAAAASAB4ABwALAAMAAAAUABwABwAEAAQAAAAUAB0ABwAEAAUAAAAVABwABwAFAAQAAAAVAB0ABwAFAAUAAAAWABwABwAEAAQAAAAWAB0ABwAEAAUAAAAXABwABwAFAAQAAAAXAB0ABwAFAAUAAAAnAA4ABwAEAAQAAAAnAA8ABwAEAAUAAAAoAA4ABwAFAAQAAAAoAA8ABwAFAAUAAAApAA4ABwAEAAQAAAApAA8ABwAEAAUAAAAqAA4ABwAFAAQAAAAqAA8ABwAFAAUAAAAsAAoABwAIAAcAAAAsAA4ABwAKAAEAAAAsAA8ABwAKAAIAAAAsABAABwAKAAMAAAAtAAoABwAJAAcAAAAtAA4ABwALAAEAAAAtAA8ABwALAAIAAAAtABAABwALAAMAAAAvAA4ABwAEAAQAAAAvAA8ABwAEAAUAAAAwAA4ABwAFAAQAAAAwAA8ABwAFAAUAAAAxAA4ABwAEAAQAAAAxAA8ABwAEAAUAAAAyAA4ABwAFAAQAAAAyAA8ABwAFAAUAAAA8ABwABwAEAAQAAAA8AB0ABwAEAAUAAAA9ABwABwAFAAQAAAA9AB0ABwAFAAUAAAA+ABwABwAEAAQAAAA+AB0ABwAEAAUAAAA/ABwABwAFAAQAAAA/AB0ABwAFAAUAAABBABgABwAIAAcAAABBABwABwAKAAEAAABBAB0ABwAKAAIAAABBAB4ABwAKAAMAAABCABgABwAJAAcAAABCABwABwALAAEAAABCAB0ABwALAAIAAABCAB4ABwALAAMAAABEABwABwAEAAQAAABEAB0ABwAEAAUAAABFABwABwAFAAQAAABFAB0ABwAFAAUAAABGABwABwAEAAQAAABGAB0ABwAEAAUAAABHABwABwAFAAQAAABHAB0ABwAFAAUAAAA9AAgABwAEAAQAAAA9AAkABwAEAAUAAAA+AAgABwAFAAQAAAA+AAkABwAFAAUAAAA/AAgABwAEAAQAAAA/AAkABwAEAAUAAABAAAgABwAFAAQAAABAAAkABwAFAAUAAABCAAQABwAIAAcAAABCAAgABwAKAAEAAABCAAkABwAKAAIAAABCAAoABwAKAAMAAABDAAQABwAJAAcAAABDAAgABwALAAEAAABDAAkABwALAAIAAABDAAoABwALAAMAAABFAAgABwAEAAQAAABFAAkABwAEAAUAAABGAAgABwAFAAQAAABGAAkABwAFAAUAAABHAAgABwAEAAQAAABHAAkABwAEAAUAAABIAAgABwAFAAQAAABIAAkABwAFAAUAAAA=")
@@ -73,7 +105,7 @@ tile_set = ExtResource("1_wowpa")
 navigation_enabled = false
 
 [node name="CharacterBody2D" parent="." instance=ExtResource("1_ebmjs")]
-position = Vector2(75, 401)
+position = Vector2(589, 396)
 
 [node name="PCamTarget" type="Node2D" parent="CharacterBody2D"]
 position = Vector2(-1, -14)
@@ -114,6 +146,11 @@ working_radius = 2000.0
 global_debug_draw = false
 metadata/_custom_type_script = "uid://cehb0ngltjow3"
 
+[node name="CanvasLayer" type="CanvasLayer" parent="ProCam2D"]
+
+[node name="Control2" parent="ProCam2D/CanvasLayer" instance=ExtResource("5_1phco")]
+mouse_filter = 2
+
 [node name="Building Roofs" type="TileMapLayer" parent="."]
 y_sort_enabled = true
 use_parent_material = true
@@ -153,9 +190,9 @@ navigation_enabled = false
 top_level = true
 z_index = 1
 position = Vector2(254, -374)
-base_enemy_scene = SubResource("PackedScene_o5yvi")
-enemy_configs = Array[ExtResource("6_h4fw4")]([SubResource("Resource_rku1e")])
-enemy_scenes = Array[PackedScene]([SubResource("PackedScene_o5yvi")])
+base_enemy_scene = ExtResource("11_o5yvi")
+enemy_configs = Array[ExtResource("6_h4fw4")]([SubResource("Resource_rfjv2")])
+enemy_scenes = Array[PackedScene]([SubResource("PackedScene_1phco")])
 spawn_interval_min = 5.0
 spawn_interval_max = 20.0
 
@@ -164,9 +201,9 @@ top_level = true
 z_index = 1
 position = Vector2(878, -307)
 base_enemy_scene = ExtResource("11_o5yvi")
-enemy_configs = Array[ExtResource("6_h4fw4")]([SubResource("Resource_rku1e")])
-spawn_interval_min = 15.0
-spawn_interval_max = 30.0
+enemy_configs = Array[ExtResource("6_h4fw4")]([SubResource("Resource_nb51f")])
+spawn_interval_min = 5.0
+spawn_interval_max = 15.0
 
 [node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
 position = Vector2(549, -344)
@@ -213,3 +250,17 @@ base_enemy_scene = ExtResource("11_o5yvi")
 enemy_configs = Array[ExtResource("6_h4fw4")]([SubResource("Resource_rku1e")])
 spawn_interval_min = 15.0
 spawn_interval_max = 30.0
+
+[node name="Alter" parent="." instance=ExtResource("14_1phco")]
+position = Vector2(593, 465)
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+position = Vector2(579, 802)
+
+[node name="Wall1" type="CollisionShape2D" parent="StaticBody2D"]
+shape = SubResource("WorldBoundaryShape2D_nb51f")
+
+[node name="Wall2" type="CollisionShape2D" parent="StaticBody2D"]
+position = Vector2(619, -3)
+rotation = -1.5707964
+shape = SubResource("WorldBoundaryShape2D_nb51f")

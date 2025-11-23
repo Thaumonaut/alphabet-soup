@@ -1,0 +1,119 @@
+[gd_scene load_steps=3 format=3 uid="uid://bif2lahhvynmd"]
+
+[ext_resource type="Script" uid="uid://ix6g73epoa5o" path="res://Scripts/altar_ui.gd" id="1_b4fpq"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b4fpq"]
+bg_color = Color(0, 0.6444963, 0.9183243, 0.29803923)
+
+[node name="Panel" type="CanvasLayer"]
+script = ExtResource("1_b4fpq")
+
+[node name="Panel" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_right = -1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel2" type="Panel" parent="Panel"]
+layout_mode = 0
+offset_left = 1.0
+offset_right = 1280.0
+offset_bottom = 721.0
+
+[node name="Panel" type="Panel" parent="Panel"]
+layout_mode = 0
+offset_left = 281.0
+offset_top = 111.0
+offset_right = 998.0
+offset_bottom = 320.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_b4fpq")
+
+[node name="WordDisplayLabel" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 817.0
+offset_top = 346.0
+offset_right = 987.0
+offset_bottom = 369.0
+text = "Add Letters to begin..."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PointsLabel" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 490.0
+offset_top = 39.0
+offset_right = 805.0
+offset_bottom = 109.0
+theme_override_font_sizes/font_size = 24
+text = "Points: 100"
+horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Panel"]
+layout_mode = 0
+offset_left = 21.0
+offset_top = 459.0
+offset_right = 1267.0
+offset_bottom = 626.0
+vertical_scroll_mode = 0
+
+[node name="InventoryContainer" type="HBoxContainer" parent="Panel/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="SubmitButton" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 1170.0
+offset_top = 641.0
+offset_right = 1270.0
+offset_bottom = 687.0
+text = "Submit
+"
+
+[node name="ClearButton" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 1066.0
+offset_top = 641.0
+offset_right = 1163.0
+offset_bottom = 687.0
+text = "Clear"
+
+[node name="ResultsLabel" type="Label" parent="Panel"]
+layout_mode = 1
+offset_left = 287.0
+offset_top = 344.0
+offset_right = 488.0
+offset_bottom = 386.0
+text = "No letters added..."
+
+[node name="AltarSlotsContainer" type="HBoxContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 291.0
+offset_top = 118.0
+offset_right = -292.0
+offset_bottom = -414.0
+
+[node name="CloseButton" type="Button" parent="Panel" node_paths=PackedStringArray("shortcut_context")]
+process_mode = 3
+process_priority = 1
+layout_mode = 0
+offset_left = 1154.0
+offset_top = 22.0
+offset_right = 1262.0
+offset_bottom = 85.0
+mouse_default_cursor_shape = 2
+shortcut_context = NodePath("../..")
+button_mask = 7
+keep_pressed_outside = true
+text = "Close"

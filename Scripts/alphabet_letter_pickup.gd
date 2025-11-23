@@ -10,6 +10,10 @@ extends Area2D
 ## Whether to use a random letter instead
 @export var random_letter: bool = false
 
+## Possible letters to choose from (loot table from enemy config)
+## If set, will randomly select from this array instead of using letter directly
+@export var possible_letters: Array[String] = []
+
 ## Pickup range - how close player needs to be
 @export var pickup_range: float = 30.0
 
@@ -34,6 +38,9 @@ extends Area2D
 ## Bob amplitude (how far it moves)
 @export var bob_amplitude: float = 10.0
 
+## Pickup delay in seconds - time before item can be collected (0 = no delay)
+@export var pickup_delay: float = 0.5
+
 # ============================================
 # INTERNAL VARIABLES
 # ============================================
@@ -43,10 +50,11 @@ var player: CharacterBody2D = null
 var start_position: Vector2
 var bob_offset: float = 0.0
 var lifetime_timer: float = 0.0
+var pickup_delay_timer: float = 0.0
 
 @onready var collision_shape: CollisionShape2D = get_node_or_null("CollisionShape2D")
-@onready var sprite: Sprite2D = get_node_or_null("Sprite2D")
-@onready var animated_sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
+@onready var label: Label = get_node_or_null("BackgroundSprite/Label")
+@onready var background_sprite: Sprite2D = get_node_or_null("BackgroundSprite")
 
 # ============================================
 # INITIALIZATION
@@ -55,8 +63,11 @@ var lifetime_timer: float = 0.0
 func _ready() -> void:
 	start_position = global_position
 	
-	# Set random letter if enabled
-	if random_letter:
+	# If possible_letters is set, randomly select from loot table
+	if possible_letters.size() > 0:
+		letter = possible_letters[randi() % possible_letters.size()].to_upper()
+	# Otherwise, set random letter if enabled
+	elif random_letter:
 		letter = get_random_letter()
 	
 	# Ensure letter is uppercase
@@ -70,12 +81,16 @@ func _ready() -> void:
 	add_to_group("pickup")
 	add_to_group("alphabet_letter")
 	
-	# Set up sprite if available
+	# Set up label if available
 	update_visual()
 
 func _physics_process(delta: float) -> void:
 	if is_collected:
 		return
+	
+	# Update pickup delay timer
+	if pickup_delay > 0:
+		pickup_delay_timer += delta
 	
 	# Update lifetime
 	if lifetime > 0:
@@ -88,8 +103,8 @@ func _physics_process(delta: float) -> void:
 	if not player:
 		find_player()
 	
-	# Handle attraction to player
-	if player and auto_pickup:
+	# Handle attraction to player (only if pickup delay has passed)
+	if player and auto_pickup and pickup_delay_timer >= pickup_delay:
 		var distance_to_player = global_position.distance_to(player.global_position)
 		
 		if distance_to_player <= attraction_range and attraction_speed > 0:
@@ -104,10 +119,8 @@ func _physics_process(delta: float) -> void:
 	if bob_enabled:
 		bob_offset += bob_speed * delta
 		var bob_y = sin(bob_offset) * bob_amplitude
-		if sprite:
-			sprite.position.y = bob_y
-		elif animated_sprite:
-			animated_sprite.position.y = bob_y
+		if background_sprite:
+			background_sprite.position.y = bob_y
 
 # ============================================
 # COLLECTION
@@ -117,6 +130,10 @@ func collect(collector: Node) -> void:
 	if is_collected:
 		return
 	
+	# Check if pickup delay has passed
+	if pickup_delay > 0 and pickup_delay_timer < pickup_delay:
+		return
+	
 	is_collected = true
 	
 	# Add to player inventory
@@ -124,7 +141,7 @@ func collect(collector: Node) -> void:
 		collector.add_letter(letter)
 	
 	# Play collection effect
-	play_collection_effect()
+	# play_collection_effect()
 	
 	# Remove from scene
 	queue_free()
@@ -149,6 +166,22 @@ func set_letter(new_letter: String) -> void:
 	letter = new_letter.to_upper()
 	update_visual()
 
+func set_possible_letters(letters: Array[String]) -> void:
+	possible_letters = letters.duplicate()
+	# If possible_letters is set, randomly select from it
+	if possible_letters.size() > 0:
+		letter = possible_letters[randi() % possible_letters.size()].to_upper()
+	else:
+		# If no loot table, use random letter
+		random_letter = true
+		letter = get_random_letter()
+	
+	# Ensure letter is uppercase
+	letter = letter.to_upper()
+	
+	# Update visual (will be called again in _ready, but this ensures it updates if called early)
+	update_visual()
+
 func find_player() -> void:
 	var players = get_tree().get_nodes_in_group("player")
 	if players.size() > 0:
@@ -159,16 +192,14 @@ func get_random_letter() -> String:
 	return char(randi() % 26 + 65)  # 65 is ASCII for 'A', 90 is 'Z'
 
 func update_visual() -> void:
-	# Update sprite or text to show the letter
-	# You can customize this based on your visual setup
-	if sprite:
-		# If using a sprite, you might want to change texture based on letter
-		pass
-	elif animated_sprite:
-		# If using animated sprite, you might want to play letter-specific animation
-		pass
+	# Update label text to show the letter
+	# Try to get label if not already cached (in case called before _ready)
+	if not label:
+		label = get_node_or_null("BackgroundSprite/Label")
+	
+	if label:
+		label.text = letter
 
 func despawn() -> void:
 	# Play despawn effect if available
 	queue_free()
-

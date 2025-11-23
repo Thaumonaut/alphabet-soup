@@ -1,0 +1,40 @@
+[gd_scene load_steps=4 format=3 uid="uid://d2n2ijy4fnxcl"]
+
+[ext_resource type="Texture2D" uid="uid://bvu22x8161qqc" path="res://Assets/Letter Tablet.png" id="2_3le70"]
+
+[sub_resource type="SystemFont" id="SystemFont_bgwve"]
+font_weight = 900
+subpixel_positioning = 0
+
+[sub_resource type="LabelSettings" id="LabelSettings_au8nh"]
+font = SubResource("SystemFont_bgwve")
+font_size = 10
+font_color = Color(7.70092e-06, 0.86556727, 0.9400609, 1)
+
+[node name="letter_pickup" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+size_flags_horizontal = 0
+size_flags_vertical = 0
+
+[node name="BackgroundSprite" type="TextureRect" parent="."]
+clip_contents = true
+layout_mode = 1
+offset_left = -4.0
+offset_right = 60.0
+offset_bottom = 64.0
+scale = Vector2(0.40625, 0.40625)
+texture = ExtResource("2_3le70")
+
+[node name="Label" type="Label" parent="BackgroundSprite"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.845
+anchor_bottom = 0.9620001
+offset_left = 12.307693
+offset_right = -2.3876915
+offset_bottom = -0.0295372
+text = "X"
+label_settings = SubResource("LabelSettings_au8nh")
+horizontal_alignment = 1
+vertical_alignment = 1

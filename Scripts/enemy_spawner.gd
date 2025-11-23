@@ -318,4 +318,3 @@ func get_enemy_count() -> int:
 func set_max_enemies(count: int) -> void:
 	max_enemies = count
 	# If we're over the new max, don't spawn more until count drops
-
