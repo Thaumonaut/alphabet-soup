@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cdal62occlffb"
+path="res://.godot/imported/Tactical Choices.mp3-61a7b8b323a22a44f4c448a873b3cd62.mp3str"
+
+[deps]
+
+source_file="res://Assets/Music/Tactical Choices.mp3"
+dest_files=["res://.godot/imported/Tactical Choices.mp3-61a7b8b323a22a44f4c448a873b3cd62.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

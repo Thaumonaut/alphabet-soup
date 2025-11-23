@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=4 uid="uid://byymnrwwx1lne"]
+[gd_scene load_steps=23 format=4 uid="uid://byymnrwwx1lne"]
 
 [ext_resource type="PackedScene" uid="uid://c0gajtcbvobnf" path="res://Scenes/player_character.tscn" id="1_ebmjs"]
 [ext_resource type="TileSet" uid="uid://r32pcsilvoff" path="res://Assets/TileMap/game_tilemap.tres" id="1_wowpa"]
@@ -14,6 +14,7 @@
 [ext_resource type="Script" uid="uid://caidhieygsa81" path="res://addons/ProCam2D/scripts/pcam_room.gd" id="10_ldgsr"]
 [ext_resource type="PackedScene" uid="uid://bgru4vesjn3qa" path="res://Scenes/enemy.tscn" id="11_o5yvi"]
 [ext_resource type="PackedScene" uid="uid://df50hy8q3bgjf" path="res://Scenes/alter.tscn" id="14_1phco"]
+[ext_resource type="AudioStream" uid="uid://cdal62occlffb" path="res://Assets/Music/Tactical Choices.mp3" id="15_nb51f"]
 
 [sub_resource type="Resource" id="Resource_rfjv2"]
 script = ExtResource("6_h4fw4")
@@ -264,3 +265,9 @@ shape = SubResource("WorldBoundaryShape2D_nb51f")
 position = Vector2(619, -3)
 rotation = -1.5707964
 shape = SubResource("WorldBoundaryShape2D_nb51f")
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
+process_mode = 3
+stream = ExtResource("15_nb51f")
+autoplay = true
+parameters/looping = true
